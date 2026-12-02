@@ -1,0 +1,6 @@
+#!/bin/bash
+# Entry point for orchestrated Codex tasks. All checks are in task-support.py.
+set -euo pipefail
+HERE=$(cd -- "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")" && pwd)
+[[ -x /usr/bin/python3 ]] || { printf 'codex-task: Python 3 is required\n' >&2; exit 2; }
+exec /usr/bin/python3 -I "$HERE/task-support.py" "$@"

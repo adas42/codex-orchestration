@@ -1,0 +1,21 @@
+{
+  "name": "linux-chess",
+  "_note": "CHESS farm (lnx7108), Bubblewrap. Codex installed with npm into install/lib.",
+  "install": "/nfs/chess/user/ad785/software/codex",
+  "codes": "/nfs/chess/user/ad785/codes",
+  "conda_roots": [
+    "/nfs/chess/sw/miniforge3_ad785",
+    "/nfs/chess/opt/miniforge3_ad785",
+    "/nfs/chess/sw/miniforge3_fast",
+    "/nfs/chess/opt/miniforge3_fast"
+  ],
+  "codex": "/nfs/chess/user/ad785/software/codex/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+  "codex_read": ["/nfs/chess/user/ad785/software/codex/lib"],
+  "extra_path": ["/nfs/chess/user/ad785/software/codex/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-path"],
+  "launcher": "/nfs/chess/user/ad785/software/codex/bin/codex",
+  "claude_config": "/nfs/chess/user/ad785/software/.claude",
+  "rule_targets": {
+    "do-the-least.md": "/nfs/chess/user/ad785/software/.claude/rules",
+    "git-worktrees.md": "/nfs/chess/user/ad785/codes/.claude/rules"
+  }
+}

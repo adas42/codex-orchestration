@@ -1,0 +1,79 @@
+#!/bin/bash
+# Entry point for sandboxed Codex reviews. Arguments are checked here;
+# sandboxing, preflight and supervision are in review-support.py.
+set -euo pipefail
+HERE=$(cd -- "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")" && pwd)
+readonly HERE
+
+usage() {
+    cat <<'EOF'
+Usage: codex-review --repo CODES/REPO MODE [--handoff DIR]
+Modes (choose one):
+  --base BRANCH       Review the branch against a base branch
+  --uncommitted       Review staged, unstaged, and untracked changes
+  --commit SHA        Review one commit (e.g. a squash merge)
+Other options:
+  --handoff DIR       Task folder codes/.agent-handoff/<repo>-<task>, shown read-only
+  --check             With --repo, validate Git/worktree access without a review
+  --timeout SECONDS   Review timeout (positive integer; default: 1800)
+  --self-test         Test sandbox boundaries using temporary fixtures only
+  --version           Print the sandboxed Codex version
+  --help              Print this help
+
+The reviewer sees only the reviewed repo, read-only. Codex state is writable
+(config read-only). Network access is enabled for authentication and model
+requests. No arbitrary Codex options are accepted.
+EOF
+}
+
+die() { printf 'codex-review: %s\n' "$*" >&2; exit 2; }
+[[ -x /usr/bin/python3 ]] || die 'Python 3 is required for review validation and supervision.'
+support() { exec /usr/bin/python3 -I "$HERE/review-support.py" "$@"; }
+
+case ${1:-} in
+    --help|-h) [[ $# == 1 ]] || die '--help takes no arguments'; usage; exit 0 ;;
+    '') [[ $# == 0 ]] || die 'empty argument'; usage; exit 0 ;;
+    --version) [[ $# == 1 ]] || die '--version takes no arguments'; support version ;;
+    --self-test) [[ $# == 1 ]] || die '--self-test takes no arguments'; support self-test ;;
+esac
+
+repo=''
+mode=''
+value=''
+handoff=''
+check=false
+timeout=1800
+timeout_set=false
+while (($#)); do
+    case $1 in
+        --repo)
+            [[ $# -ge 2 && -z $repo && -n $2 && $2 != -* ]] || die 'provide --repo PATH once with a nonempty path'
+            repo=$2; shift 2 ;;
+        --base|--commit)
+            [[ $# -ge 2 && -z $mode && -n $2 && $2 != -* ]] || die 'provide exactly one review mode with its value'
+            mode=$1; value=$2; shift 2 ;;
+        --uncommitted)
+            [[ -z $mode ]] || die 'provide exactly one review mode'
+            mode=$1; shift ;;
+        --handoff)
+            [[ $# -ge 2 && -z $handoff && -n $2 && $2 != -* ]] || die 'provide --handoff DIR once with a nonempty path'
+            handoff=$2; shift 2 ;;
+        --check)
+            [[ $check == false ]] || die 'provide --check once'
+            check=true; shift ;;
+        --timeout)
+            [[ $# -ge 2 && $timeout_set == false && $2 =~ ^[1-9][0-9]{0,6}$ ]] || die 'provide --timeout once with positive integer seconds (maximum 9999999)'
+            timeout=$2; timeout_set=true; shift 2 ;;
+        *) die "unsupported argument: $1" ;;
+    esac
+done
+[[ -n $repo ]] || die '--repo is required (see --help)'
+[[ -n $mode || $check == true ]] || die 'a review mode is required (see --help)'
+[[ $check == false || -z $mode ]] || die '--check cannot be combined with a review mode'
+[[ $check == false || $timeout_set == false ]] || die '--timeout requires a review mode'
+[[ $check == false || -z $handoff ]] || die '--handoff requires a review mode'
+
+if [[ $check == true ]]; then
+    support check --repo="$repo"
+fi
+support run --repo="$repo" --mode="${mode#--}" --value="$value" --timeout="$timeout" --handoff="$handoff"

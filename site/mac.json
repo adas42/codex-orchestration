@@ -1,0 +1,16 @@
+{
+  "name": "mac",
+  "_note": "MacBook (arm64, macOS 26), Seatbelt (phase 2). Codex from the Homebrew cask; the symlink is resolved at launch so brew upgrades keep working. No /nfs/chess here. launcher: to be decided in phase 2.",
+  "install": "/Users/amlandas/software/codex",
+  "codes": "/Users/amlandas/codes",
+  "conda_roots": ["/opt/homebrew/Caskroom/miniforge/base"],
+  "codex": "/opt/homebrew/bin/codex",
+  "codex_read": ["/opt/homebrew/Caskroom/codex"],
+  "extra_path": [],
+  "launcher": null,
+  "claude_config": "/Users/amlandas/.claude",
+  "rule_targets": {
+    "do-the-least.md": "/Users/amlandas/.claude/rules",
+    "git-worktrees.md": "/Users/amlandas/.claude/rules"
+  }
+}
